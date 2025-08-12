@@ -1,0 +1,172 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="scara_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin
+      filename="ignition-gazebo-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="ignition-gazebo-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="ignition-gazebo-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+    <plugin
+      filename="ignition-gazebo-contact-system"
+      name="gz::sim::systems::Contact">
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    
+    <model name="scara">
+		  <pose>0 0 0.25 0 1.5714 0</pose>
+
+		  <link name="L1">
+		  		<inertial>
+		        <inertia>
+		          <ixx>0.032</ixx>
+		          <ixy>0</ixy>
+		          <ixz>0</ixz>
+		          <iyy>0.032</iyy>
+		          <iyz>0</iyz>
+		          <izz>0.00012</izz>
+		        </inertia>
+		        
+		      </inertial>
+		      <visual name="Link1">
+		          <pose >0 0 0 0 0 0</pose>
+		          <geometry>
+		              <mesh>
+		                  <uri>file:///home/oozdemir/scara_path/scara_cad/joint_1.dae</uri>
+		                  <scale>1 1 1</scale>
+		              </mesh>
+		          </geometry>
+		      </visual>
+		  </link>
+
+		  <link name="L2">
+		      <visual name="Link2">
+		          <pose >0 0 0 0 0 0</pose>
+		          <geometry>
+		              <mesh>
+		                  <uri>file:///home/oozdemir/scara_path/scara_cad/joint_2.dae</uri>
+		                  <scale>1 1 1</scale>
+		              </mesh>
+		          </geometry>
+		      </visual>
+		  </link>
+
+		  <link name="base_link">
+		      <visual name="base">
+		          <pose >0 0 0 0 0 0</pose>
+		          <geometry>
+		              <mesh>
+		                  <uri>file:///home/oozdemir/scara_path/scara_cad/base.dae</uri>
+		                  <scale>1 1 1</scale>
+		              </mesh>
+		          </geometry>
+		      </visual>
+		  </link>
+
+		  <joint name="J1" type="revolute">
+		      <pose>0 0 0 0 0 0</pose>
+		      <parent>base_link</parent>
+		      <child>L1</child>
+		      <axis>
+		          <xyz>0 0 1</xyz>
+		          <limit>
+		              <lower>-3.14159</lower>
+		              <upper>3.14159</upper>
+		              <effort>2.76</effort>
+		              <velocity>3.39</velocity>
+		          </limit>
+		      </axis>
+		  </joint>
+
+		  <joint name="J2" type="revolute">
+		      <pose>0 0 0 0 0 0</pose>
+		      <parent>L1</parent>
+		      <child>L2</child>
+		      <axis>
+		          <xyz>0 0 1</xyz>
+		          <limit>
+		              <lower>-2.268928028</lower>
+		              <upper>1.047197551</upper>
+		              <effort>2.76</effort>
+		              <velocity>3.39</velocity>
+		          </limit>
+		      </axis>
+		  </joint>
+
+		  <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+			  <joint_name>J1</joint_name>
+			  <initial_velocity>1.0</initial_velocity>
+			</plugin>
+			
+			<plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+			  <joint_name>J2</joint_name>
+			  <initial_velocity>1.0</initial_velocity>
+			</plugin>
+			
+			<plugin
+			 filename="gz-sim-joint-state-publisher-system"
+			 name="gz::sim::systems::JointStatePublisher">
+			 <joint_name>J1</joint_name>
+			</plugin>
+			
+			<plugin
+			 filename="gz-sim-joint-state-publisher-system"
+			 name="gz::sim::systems::JointStatePublisher">
+			 <joint_name>J2</joint_name>
+			</plugin>
+
+		</model>
+  </world>
+
+  
+</sdf>
